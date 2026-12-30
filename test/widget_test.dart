@@ -1,30 +1,40 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:ridho_apps/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Halaman Login menampilkan form dan memvalidasi input kosong', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const RidhoApps(isLoggedIn: false, namaPengguna: 'Muhamad Ridho'),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('ridho_apps'), findsOneWidget);
+    expect(find.text('Berita Kampus & Teknologi'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    // Tekan tombol Masuk saat form masih kosong
+    await tester.tap(find.text('Masuk'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Username tidak boleh kosong'), findsOneWidget);
+    expect(find.text('Password tidak boleh kosong'), findsOneWidget);
+  });
+
+  testWidgets('Validasi password minimal 6 karakter bekerja di Login', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const RidhoApps(isLoggedIn: false, namaPengguna: 'Muhamad Ridho'),
+    );
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'ridho');
+    await tester.enterText(fields.at(1), '123');
+    await tester.tap(find.text('Masuk'));
+    await tester.pump();
+
+    expect(find.text('Password minimal 6 karakter'), findsOneWidget);
   });
 }
